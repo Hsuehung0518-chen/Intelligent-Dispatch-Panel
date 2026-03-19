@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PBMAS v2.5 | Ultimate Life Orchestrator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,900;1,400;1,900&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --didot: 'Playfair Display', serif;
+            --inter: 'Inter', sans-serif;
+            --nebula: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+        }
+
+        body { 
+            font-family: var(--inter);
+            background-color: #050505;
+            color: #f8fafc;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .didot-title { font-family: var(--didot); font-weight: 900; letter-spacing: -0.05em; }
+        .didot-italic { font-family: var(--didot); font-style: italic; }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-blur: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .nebula-glow {
+            position: relative;
+            overflow: hidden;
+        }
+        .nebula-glow::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: var(--nebula);
+            filter: blur(10px);
+            opacity: 0.15;
+            z-index: -1;
+        }
+
+        .btn-luxury {
+            background: white;
+            color: black;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: 10px;
+            transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .btn-luxury:active { transform: scale(0.95); opacity: 0.8; }
+
+        .animate-reveal { animation: reveal 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards; }
+        @keyframes reveal { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 滑桿美化 */
+        input[type=range] { -webkit-appearance: none; background: rgba(255,255,255,0.1); border-radius: 10px; height: 4px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: white; cursor: pointer; }
+    </style>
+</head>
+<body class="min-h-screen pb-32 selection:bg-indigo-500/30">
+
+    <header class="sticky top-0 z-30 glass-card border-b border-white/5 px-6 py-6">
+        <div class="max-w-md mx-auto">
+            <div class="flex justify-between items-end mb-6">
+                <div>
+                    <h1 class="didot-title text-4xl leading-none italic mb-1">PBMAS</h1>
+                    <p class="text-[9px] font-bold tracking-[0.4em] uppercase text-indigo-400">Life Orchestrator v2.5</p>
+                </div>
+                <button onclick="copyUltimatePrompt()" class="btn-luxury px-5 py-3 rounded-full shadow-[0_10px_20px_rgba(255,255,255,0.1)]">
+                    Ultimate Prompt
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-4 gap-3">
+                <div class="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
+                    <p class="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Energy</p>
+                    <p id="sumCals" class="didot-title text-lg text-orange-400">0</p>
+                </div>
+                <div class="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
+                    <p class="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Sleep</p>
+                    <p id="sumSleep" class="didot-title text-lg text-indigo-400">0</p>
+                </div>
+                <div class="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
+                    <p class="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Stress</p>
+                    <p id="sumStress" class="didot-title text-lg text-rose-400">0</p>
+                </div>
+                <div class="bg-white/5 p-3 rounded-2xl text-center border border-white/5">
+                    <p class="text-[8px] font-bold text-white/40 uppercase tracking-widest mb-1">Status</p>
+                    <p class="didot-title text-lg text-emerald-400 italic">PRO</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-6 max-w-md mx-auto space-y-8">
+        
+        <section class="grid grid-cols-2 gap-4">
+            <button onclick="openSleepModal()" class="glass-card p-6 rounded-[2.5rem] flex flex-col items-center gap-3 hover:bg-white/5 transition group">
+                <span class="text-3xl group-hover:scale-110 transition duration-500">🌙</span>
+                <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-indigo-300">Sleep Log</span>
+            </button>
+            <button onclick="openStressModal()" class="glass-card p-6 rounded-[2.5rem] flex flex-col items-center gap-3 hover:bg-white/5 transition group">
+                <span class="text-3xl group-hover:scale-110 transition duration-500">🧠</span>
+                <span class="text-[10px] font-bold tracking-[0.2em] uppercase text-rose-300">Stress Monitor</span>
+            </button>
+        </section>
+
+        <section class="space-y-6">
+            <div class="flex justify-between items-baseline px-2">
+                <h2 class="didot-title text-2xl italic">Inventory</h2>
+                <div class="flex gap-4">
+                    <button onclick="toggleVoiceInput()" id="voiceBtn" class="text-[10px] font-bold text-white/40 hover:text-white uppercase tracking-widest transition">🎙️ Voice</button>
+                    <button onclick="toggleManualForm()" class="text-[10px] font-bold text-indigo-400 hover:text-indigo-300 uppercase tracking-widest transition">+ Add Item</button>
+                </div>
+            </div>
+            
+            <div id="voiceStatus" class="hidden glass-card rounded-2xl p-4 text-center border-indigo-500/50">
+                <p class="text-[10px] font-bold text-indigo-400 animate-pulse tracking-widest uppercase">Listening for: "Beef 2026 March 25"</p>
+            </div>
+
+            <div id="itemList" class="space-y-4">
+                </div>
+        </section>
+    </main>
+
+    <div id="sleepModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-8 z-50 backdrop-blur-xl">
+        <div class="glass-card rounded-[3rem] p-10 w-full max-w-sm animate-reveal">
+            <h3 class="didot-title text-3xl italic mb-8">Sleep Tracking</h3>
+            <div class="space-y-6 mb-10">
+                <div>
+                    <label class="text-[9px] font-bold text-white/30 uppercase tracking-[0.3em] ml-1">Hours Rested</label>
+                    <input type="number" id="sleepHours" placeholder="8.0" class="w-full bg-white/5 border-none p-5 rounded-2xl text-xl font-bold mt-2 outline-none">
+                </div>
+                <div>
+                    <label class="text-[9px] font-bold text-white/30 uppercase tracking-[0.3em] ml-1">Quality Index</label>
+                    <input type="range" id="sleepQuality" min="1" max="10" class="w-full mt-4">
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="saveSleep()" class="flex-1 btn-luxury py-5 rounded-2xl">Confirm</button>
+                <button onclick="closeModal('sleepModal')" class="flex-1 text-[10px] font-bold uppercase tracking-widest text-white/30">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="stressModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-8 z-50 backdrop-blur-xl">
+        <div class="glass-card rounded-[3rem] p-10 w-full max-w-sm animate-reveal border-rose-500/20">
+            <h3 class="didot-title text-3xl italic mb-8 text-rose-400">Stress Perception</h3>
+            <div class="space-y-6 mb-10">
+                <div>
+                    <label class="text-[9px] font-bold text-white/30 uppercase tracking-[0.3em] ml-1">Index (1-10)</label>
+                    <input type="range" id="stressLevel" min="1" max="10" class="w-full mt-4 accent-rose-500">
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setMood('焦慮')" class="px-4 py-2 bg-white/5 rounded-xl text-[10px] font-bold hover:bg-rose-500 transition">ANXIOUS</button>
+                    <button onclick="setMood('平靜')" class="px-4 py-2 bg-white/5 rounded-xl text-[10px] font-bold hover:bg-emerald-500 transition">CALM</button>
+                    <button onclick="setMood('疲憊')" class="px-4 py-2 bg-white/5 rounded-xl text-[10px] font-bold hover:bg-amber-500 transition">EXHAUSTED</button>
+                </div>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="saveStress()" class="flex-1 btn-luxury py-5 rounded-2xl !bg-rose-500 !text-white">Log State</button>
+                <button onclick="closeModal('stressModal')" class="flex-1 text-[10px] font-bold uppercase tracking-widest text-white/30">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="manualForm" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-8 z-50 backdrop-blur-xl">
+        <div class="glass-card rounded-[3rem] p-10 w-full max-w-sm animate-reveal">
+            <h3 class="didot-title text-3xl italic mb-8">New Ingredient</h3>
+            <div class="space-y-4 mb-10">
+                <input type="text" id="foodName" placeholder="NAME" class="w-full bg-white/5 border-none p-5 rounded-2xl text-sm font-bold outline-none uppercase tracking-widest">
+                <input type="number" id="foodCals" placeholder="KCAL" class="w-full bg-white/5 border-none p-5 rounded-2xl text-sm font-bold outline-none uppercase tracking-widest">
+                <input type="date" id="expiryDate" class="w-full bg-white/5 border-none p-5 rounded-2xl text-sm font-bold outline-none">
+            </div>
+            <div class="flex gap-4">
+                <button onclick="saveItem()" class="flex-1 btn-luxury py-5 rounded-2xl !bg-indigo-600 !text-white">Save</button>
+                <button onclick="toggleManualForm()" class="flex-1 text-[10px] font-bold uppercase tracking-widest text-white/30">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed bottom-8 left-1/2 -translate-x-1/2 w-[90%] max-w-md glass-card rounded-full p-2 flex justify-around items-center border border-white/10">
+        <button class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-xl">
+            <span class="text-xl">🏠</span>
+        </button>
+        <button onclick="exportData()" class="w-14 h-14 flex items-center justify-center opacity-40 hover:opacity-100 transition">
+            <span class="text-xl">💾</span>
+        </button>
+        <button onclick="clearStorage()" class="w-14 h-14 flex items-center justify-center opacity-40 hover:opacity-100 transition">
+            <span class="text-xl">🧹</span>
+        </button>
+    </nav>
+
+    <script>
+        // Data Persistence
+        let inventory = JSON.parse(localStorage.getItem('pbmas_inv_v25')) || [];
+        let dailyIntake = JSON.parse(localStorage.getItem('pbmas_intake_v25')) || 0;
+        let sleepData = JSON.parse(localStorage.getItem('pbmas_sleep_v25')) || { hours: 0, quality: 0 };
+        let stressData = JSON.parse(localStorage.getItem('pbmas_stress_v25')) || { level: 0, mood: 'None' };
+
+        // --- 🚀 Ultimate Life Orchestrator Prompt ---
+        function copyUltimatePrompt() {
+            const soonExpiring = inventory.filter(i => {
+                const d = Math.ceil((new Date(i.expiry) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+                return d <= 3;
+            }).map(i => i.name).join(', ');
+
+            const prompt = `Act as an Exclusive Polymath & Life Orchestrator (PBMAS System):
+[LIFE DATA AUDIT]
+- Energy Intake Today: ${dailyIntake} kcal
+- At-Risk Ingredients (Expiring ≤ 3d): [${soonExpiring || 'None'}]
+- Sleep Stats: ${sleepData.hours}h (Quality: ${sleepData.quality}/10)
+- Stress Perception: ${stressData.level}/10 (Dominant Mood: ${stressData.mood})
+
+[TASK]
+Based on this multi-dimensional high-integrity data, generate a "Life Optimization Protocol":
+1. Strategic Meal: Transform the expiring items into a nutrient-dense, luxury health dish.
+2. Bio-Dynamic Workout: Prescribe workout intensity based on my sleep/stress balance.
+3. Psychological Anchor: Provide one Eastern quote (Confucian) and one Western scientific tip for mental clarity.
+Focus on integrity, self-reflection, and professional rigor.`;
+            
+            navigator.clipboard.writeText(prompt);
+            alert("Ultimate PBMAS Prompt Copied to Clipboard.");
+        }
+
+        // --- Core Functions ---
+        function saveSleep() {
+            sleepData.hours = document.getElementById('sleepHours').value;
+            sleepData.quality = document.getElementById('sleepQuality').value;
+            localStorage.setItem('pbmas_sleep_v25', JSON.stringify(sleepData));
+            updateUI(); closeModal('sleepModal');
+        }
+
+        function saveStress() {
+            stressData.level = document.getElementById('stressLevel').value;
+            localStorage.setItem('pbmas_stress_v25', JSON.stringify(stressData));
+            updateUI(); closeModal('stressModal');
+        }
+
+        function setMood(m) { stressData.mood = m; }
+
+        function consumeItem(id, cals) {
+            dailyIntake += parseInt(cals || 0);
+            inventory = inventory.filter(i => i.id !== id);
+            localStorage.setItem('pbmas_inv_v25', JSON.stringify(inventory));
+            localStorage.setItem('pbmas_intake_v25', JSON.stringify(dailyIntake));
+            updateUI();
+        }
+
+        function saveItem() {
+            const n = document.getElementById('foodName').value;
+            const c = document.getElementById('foodCals').value;
+            const d = document.getElementById('expiryDate').value;
+            if(n && d) {
+                inventory.push({ id: Date.now(), name: n, cals: c, expiry: d });
+                localStorage.setItem('pbmas_inv_v25', JSON.stringify(inventory));
+                updateUI(); toggleManualForm();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('sumCals').innerText = dailyIntake;
+            document.getElementById('sumSleep').innerText = sleepData.hours;
+            document.getElementById('sumStress').innerText = stressData.level;
+            
+            const list = document.getElementById('itemList');
+            list.innerHTML = '';
+            inventory.sort((a, b) => new Date(a.expiry) - new Date(b.expiry));
+            
+            inventory.forEach(item => {
+                const daysLeft = Math.ceil((new Date(item.expiry) - new Date().setHours(0,0,0,0)) / (1000 * 60 * 60 * 24));
+                const div = document.createElement('div');
+                let accent = daysLeft <= 3 ? 'text-rose-400' : 'text-emerald-400';
+                
+                div.className = `glass-card rounded-[2rem] p-6 flex justify-between items-center animate-reveal`;
+                div.innerHTML = `
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-bold tracking-widest uppercase">${item.name}</h4>
+                        <p class="text-[9px] font-bold text-white/20 uppercase tracking-[0.2em]">${item.expiry} • ${item.cals} kcal</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-[10px] font-black ${accent} uppercase italic">${daysLeft <= 0 ? 'Expired' : daysLeft + 'd Left'}</span>
+                        <button onclick="consumeItem(${item.id}, ${item.cals})" class="w-10 h-10 bg-white text-black rounded-full flex items-center justify-center text-xs font-black shadow-lg">EAT</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // --- Voice & Scanner Stubs ---
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'zh-TW';
+            recognition.onresult = (e) => {
+                const text = e.results[0][0].transcript;
+                const dateMatch = text.match(/(\d{4})年(\d{1,2})月(\d{1,2})[號日]/);
+                if (dateMatch) {
+                    const date = `${dateMatch[1]}-${dateMatch[2].padStart(2, '0')}-${dateMatch[3].padStart(2, '0')}`;
+                    const name = text.replace(/(\d{4})年(\d{1,2})月(\d{1,2})[號日]/, '').trim();
+                    saveItemManually(name || "Voice Item", 0, date);
+                }
+                toggleVoiceInput();
+            };
+        }
+
+        function saveItemManually(n, c, d) {
+            inventory.push({ id: Date.now(), name: n, cals: c, expiry: d });
+            localStorage.setItem('pbmas_inv_v25', JSON.stringify(inventory));
+            updateUI();
+        }
+
+        function toggleVoiceInput() {
+            const btn = document.getElementById('voiceBtn');
+            const status = document.getElementById('voiceStatus');
+            if(status.classList.contains('hidden')) {
+                status.classList.remove('hidden'); btn.classList.add('text-indigo-400');
+                recognition.start();
+            } else {
+                status.classList.add('hidden'); btn.classList.remove('text-indigo-400');
+                recognition.stop();
+            }
+        }
+
+        // --- UI Utilities ---
+        function openSleepModal() { document.getElementById('sleepModal').classList.remove('hidden'); document.getElementById('sleepModal').classList.add('flex'); }
+        function openStressModal() { document.getElementById('stressModal').classList.remove('hidden'); document.getElementById('stressModal').classList.add('flex'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+        function toggleManualForm() { document.getElementById('manualForm').classList.toggle('hidden'); document.getElementById('manualForm').classList.toggle('flex'); }
+        function exportData() {
+            const data = { inventory, dailyIntake, sleepData, stressData };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `PBMAS_Ultimate_Backup.json`; a.click();
+        }
+        function clearStorage() { if(confirm('⚠️ Destroy all life data?')) { localStorage.clear(); location.reload(); } }
+
+        updateUI();
+    </script>
+</body>
+</html>
